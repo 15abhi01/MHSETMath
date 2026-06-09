@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MH SET Mathematical Sciences — Mock Test Engine</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <!-- CSS Styling -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Container -->
+  <div class="app-container">
+
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-icon">🎓</span>
+        <div>
+          <h1>MH SET Mathematical Sciences</h1>
+          <p>Subject Code 30 — Mock Test & Analytics Platform</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="full-test-btn" class="btn btn-primary">⚡ Take Full Mock Test (100 Q)</button>
+        <button id="reset-all-btn" class="btn btn-danger-outline">🔄 Reset All Progress</button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+
+      <!-- View 1: Dashboard (Grid of Domains) -->
+      <section id="dashboard-view" class="view-section active">
+        <div class="section-header">
+          <h2>Domain Practice Grid</h2>
+          <p>Click on any domain to take a practice test. Your readiness score will update as you complete tests.</p>
+        </div>
+        <div id="domain-grid" class="domain-grid">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </section>
+
+      <!-- View 2: Test Engine -->
+      <section id="test-view" class="view-section">
+        <div class="test-header">
+          <div class="test-info">
+            <span id="test-title-display" class="tag">D1: Analysis — Test 1</span>
+            <span id="question-progress" class="progress-text">Question 1 of 10</span>
+          </div>
+          <div class="test-controls">
+            <div class="instant-check-toggle">
+              <label class="switch">
+                <input type="checkbox" id="instant-check-cb" checked>
+                <span class="slider round"></span>
+              </label>
+              <span class="toggle-label">Instant Answer Check</span>
+            </div>
+            <div class="timer-container">
+              <div class="timer-circle">
+                <svg>
+                  <circle cx="20" cy="20" r="18"></circle>
+                  <circle cx="20" cy="20" r="18" id="timer-progress-bar"></circle>
+                </svg>
+                <span id="timer-sec">60</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="test-body">
+          <div class="question-meta">
+            <span id="q-subdomain" class="meta-tag">Subdomain: 1.1</span>
+            <span id="q-difficulty" class="meta-tag">Medium</span>
+            <span id="q-frequency" class="frequency-indicator">🔥 Asked in 4/6 papers</span>
+          </div>
+
+          <div id="question-text" class="question-text tex2jax_process">
+            <!-- Question text goes here -->
+          </div>
+
+          <div id="options-container" class="options-container tex2jax_process">
+            <!-- 4 options as large flat cards -->
+          </div>
+
+          <!-- Instant Feedback Reveal -->
+          <div id="instant-feedback" class="instant-feedback tex2jax_process hidden">
+            <div class="feedback-header">
+              <span id="feedback-status-icon">✅</span>
+              <h4 id="feedback-status-text">Correct!</h4>
+            </div>
+            <div class="feedback-solution">
+              <h5>Step-by-step Solution:</h5>
+              <p id="feedback-solution-text">Solution text here...</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="test-footer">
+          <button id="flag-question-btn" class="btn btn-secondary-outline">🏳️ Flag for Review</button>
+          <button id="next-question-btn" class="btn btn-primary" disabled>Next Question ➡️</button>
+        </div>
+      </section>
+
+      <!-- View 3: Score Summary & Analytics -->
+      <section id="results-view" class="view-section">
+        <div class="results-header">
+          <h2>Test Results & Insights</h2>
+          <p id="results-test-title">D1: Analysis — Mock Test 1</p>
+        </div>
+
+        <div class="results-grid">
+          <!-- Score Card -->
+          <div class="result-card score-summary-card">
+            <h3>Overall Score</h3>
+            <div class="score-display">
+              <span id="score-numerator">8</span><span class="score-slash">/</span><span id="score-denominator">10</span>
+            </div>
+            <div class="score-percentage-container">
+              <div class="progress-bar-bg">
+                <div id="score-progress-bar" class="progress-bar-fill" style="width: 80%;"></div>
+              </div>
+              <span id="score-pct-text">80% Accuracy</span>
+            </div>
+            <div class="time-summary">
+              <div class="time-stat">
+                <span class="stat-label">Total Time:</span>
+                <span id="total-time-spent" class="stat-value">5m 24s</span>
+              </div>
+              <div class="time-stat">
+                <span class="stat-label">Avg. Time per Q:</span>
+                <span id="avg-time-spent" class="stat-value">32.4s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart 1: Domain Time Distribution -->
+          <div class="result-card chart-card">
+            <h3>Average Speed per Domain</h3>
+            <div class="chart-container">
+              <canvas id="timeChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Subdomain Strengths -->
+          <div class="result-card chart-card">
+            <h3>Subdomain Performance</h3>
+            <div class="chart-container">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Weak Subdomain Analysis -->
+          <div class="result-card weak-subdomains-card">
+            <h3>Weak Subdomain Analysis</h3>
+            <p class="card-subtitle">Revise these specific syllabus areas based on your incorrect answers:</p>
+            <div id="weak-subdomains-list" class="weak-subdomains-list">
+              <!-- Dynamically populated by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <div class="results-footer">
+          <button id="results-dashboard-btn" class="btn btn-primary">🏠 Back to Dashboard</button>
+          <button id="results-retake-btn" class="btn btn-secondary">🔁 Retake Test</button>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Domain Select Test Modal -->
+  <div id="test-select-modal" class="modal-container hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-domain-title">Domain Name</h3>
+        <button id="modal-close-btn" class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Toggle Tabs: Type A vs Type B -->
+        <div class="modal-tabs">
+          <button id="tab-type-a" class="tab-btn active">Type A: Past Paper Pattern (Tests 1-10)</button>
+          <button id="tab-type-b" class="tab-btn">Type B: Fresh Novel Questions (Tests 11-20)</button>
+        </div>
+
+        <div class="modal-tab-content">
+          <p class="tab-desc" id="tab-description">Questions follow the same structural template as past MH SET papers with different numeric values.</p>
+          
+          <div id="test-list-grid" class="test-list-grid">
+            <!-- Grid of 20 tests, showing score and completion -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript File -->
+  <script src="app.js"></script>
+</body>
+</html>
